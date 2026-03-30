@@ -1,0 +1,247 @@
+@{
+    ViewData["Title"] = "Book Ticket";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+                🎟️ Book a Ticket
+            </div>
+            <div class="card-body">
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="alert alert-danger fw-bold">
+                        @ViewBag.ErrorMessage
+                    </div>
+                }
+
+                <form asp-action="Create" method="post">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">👤 Select User</label>
+                        <select name="userId" class="form-select" required>
+                            <option value="">-- Select User --</option>
+                            @foreach (var item in ViewBag.Users as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">🎥 Select Movie</label>
+                        <select name="movieSelector" id="movieSelector" class="form-select" required>
+                            <option value="">-- Select Movie --</option>
+                            @foreach (var item in ViewBag.Movies as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">🕐 Select Show</label>
+                        <select name="showId" id="showSelector" class="form-select" required>
+                            <option value="">-- Select Movie First --</option>
+                        </select>
+                    </div>
+
+                    <div id="showInfoPanel" class="alert alert-secondary d-none mb-3">
+                        <div class="row text-center">
+                            <div class="col-3">
+                                <div class="fw-bold text-muted small">🏛️ THEATER</div>
+                                <div id="infoTheater" class="fw-bold">-</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="fw-bold text-muted small">🎭 HALL</div>
+                                <div id="infoHall" class="fw-bold">-</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="fw-bold text-muted small">💺 CAPACITY</div>
+                                <div id="infoCapacity" class="fw-bold">-</div>
+                            </div>
+                            <div class="col-3">
+                                <div class="fw-bold text-muted small">✅ AVAILABLE</div>
+                                <div id="infoAvailable" class="fw-bold">-</div>
+                            </div>
+                        </div>
+                        <hr class="my-2">
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="fw-bold text-muted small">📅 DATE</div>
+                                <div id="infoDate" class="fw-bold">-</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="fw-bold text-muted small">⏰ TIME</div>
+                                <div id="infoTime" class="fw-bold">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="capacityWarning" class="alert alert-danger d-none">
+                        💺 This show is fully booked. No seats available.
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">💺 Seat Numbers</label>
+                        <input name="seatNos" id="seatNos" class="form-control"
+                               placeholder="e.g. A1, A2, B3 (comma separated for multiple)" required />
+                        <small class="text-muted">Enter multiple seats separated by commas to book multiple tickets at once.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">💰 Price Per Seat (Rs.)</label>
+                        <input name="pricePaid" id="pricePaid" class="form-control" type="number"
+                               step="0.01" readonly style="background:#f8f9fa;" value="0" />
+                        <div id="policyInfo" class="form-text text-muted">Select a show to load the price automatically.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Status</label>
+                        <select name="ticketStatus" class="form-select" required>
+                            <option value="">-- Select Status --</option>
+                            <option value="Booked">Booked</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="alert alert-info">
+                        💡 <strong>Tip:</strong> Enter seats like <code>A1, A2, B3</code> to book 3 separate tickets at once.
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">← Back</a>
+                        <button type="submit" id="bookBtn" class="btn btn-warning fw-bold">🎟️ Book Ticket(s)</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    var showData = [];
+    var currentAvailable = 9999;
+
+    document.getElementById('movieSelector').addEventListener('change', function () {
+        var movieId = this.value;
+        var showSelector = document.getElementById('showSelector');
+        showSelector.innerHTML = '<option value="">Loading shows...</option>';
+        hideInfoPanel();
+        resetPrice();
+        showData = [];
+
+        if (!movieId) {
+            showSelector.innerHTML = '<option value="">-- Select Movie First --</option>';
+            return;
+        }
+
+        fetch('/Ticket/GetShowsByMovie?movieId=' + movieId)
+            .then(function(response) {
+                if (!response.ok) throw new Error('Network error');
+                return response.json();
+            })
+            .then(function(data) {
+                showSelector.innerHTML = '<option value="">-- Select Show --</option>';
+                if (data.length === 0) {
+                    showSelector.innerHTML = '<option value="">No shows available for this movie</option>';
+                } else {
+                    showData = data;
+                    data.forEach(function (show) {
+                        var option = document.createElement('option');
+                        option.value = show.showId;
+                        option.text = show.display;
+                        if (show.available <= 0) {
+                            option.text += ' — FULL';
+                            option.disabled = true;
+                        }
+                        showSelector.appendChild(option);
+                    });
+                }
+            })
+            .catch(function() {
+                showSelector.innerHTML = '<option value="">Error loading shows — try again</option>';
+            });
+    });
+
+    document.getElementById('showSelector').addEventListener('change', function () {
+        var selectedId = this.value;
+        if (!selectedId) { hideInfoPanel(); resetPrice(); return; }
+
+        var selected = showData.find(s => s.showId == selectedId);
+        if (!selected) { hideInfoPanel(); resetPrice(); return; }
+
+        var parts = selected.display.split('|').map(s => s.trim());
+        var dateTime = parts[0] ? parts[0].split(' ') : ['-', '-'];
+
+        document.getElementById('infoDate').textContent = dateTime[0] || '-';
+        document.getElementById('infoTime').textContent = dateTime[1] || '-';
+        document.getElementById('infoHall').textContent = parts[1] || '-';
+        document.getElementById('infoTheater').textContent = parts[2] || '-';
+        document.getElementById('infoCapacity').textContent = selected.capacity + ' seats';
+
+        currentAvailable = selected.available;
+        var availableEl = document.getElementById('infoAvailable');
+        availableEl.textContent = selected.available + ' seats';
+        availableEl.style.color = selected.available <= 0 ? '#dc3545' : selected.available <= 10 ? '#fd7e14' : '#198754';
+
+        var warning = document.getElementById('capacityWarning');
+        var bookBtn = document.getElementById('bookBtn');
+        if (selected.available <= 0) {
+            warning.classList.remove('d-none');
+            bookBtn.disabled = true;
+        } else {
+            warning.classList.add('d-none');
+            bookBtn.disabled = false;
+        }
+
+        document.getElementById('showInfoPanel').classList.remove('d-none');
+
+        fetch('/Ticket/GetPolicyByShow?showId=' + selectedId)
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                var priceField = document.getElementById('pricePaid');
+                var policyInfo = document.getElementById('policyInfo');
+                if (data.found) {
+                    priceField.value = data.price;
+                    policyInfo.textContent = data.policyInfo + (data.paymentPolicy ? ' | Payment: ' + data.paymentPolicy : '');
+                    policyInfo.className = 'form-text text-success fw-bold';
+                } else {
+                    priceField.value = 0;
+                    policyInfo.textContent = data.policyInfo;
+                    policyInfo.className = 'form-text text-danger';
+                }
+            })
+            .catch(function() { resetPrice(); });
+    });
+
+    document.getElementById('seatNos').addEventListener('input', function () {
+        var seats = this.value.split(',').map(s => s.trim()).filter(s => s.length > 0);
+        var bookBtn = document.getElementById('bookBtn');
+        if (seats.length > currentAvailable) {
+            bookBtn.disabled = true;
+            bookBtn.title = 'Too many seats — only ' + currentAvailable + ' available';
+        } else {
+            bookBtn.disabled = false;
+            bookBtn.title = '';
+        }
+    });
+
+    function hideInfoPanel() {
+        document.getElementById('showInfoPanel').classList.add('d-none');
+        document.getElementById('capacityWarning').classList.add('d-none');
+        document.getElementById('bookBtn').disabled = false;
+        currentAvailable = 9999;
+    }
+
+    function resetPrice() {
+        document.getElementById('pricePaid').value = 0;
+        document.getElementById('policyInfo').textContent = 'Select a show to load the price automatically.';
+        document.getElementById('policyInfo').className = 'form-text text-muted';
+    }
+</script>
+}

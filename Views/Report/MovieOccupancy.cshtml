@@ -1,0 +1,104 @@
+@model System.Data.DataTable
+@{
+    ViewData["Title"] = "Movie Occupancy Report";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold" style="color:#b8860b;">📈 Movie Theater Occupancy Report</h2>
+    <p class="text-muted">Shows top 3 theaters with highest seat occupancy for a selected movie (paid tickets only).</p>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+        🔍 Search by Movie
+    </div>
+    <div class="card-body">
+        <form asp-action="MovieOccupancy" method="post">
+            <div class="row align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Select Movie</label>
+                    <select name="movieId" class="form-select">
+                        <option value="">-- Select Movie --</option>
+                        @foreach (var item in ViewBag.Movies as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)
+                        {
+                            if (ViewBag.SelectedMovie != null && ViewBag.SelectedMovie.ToString() == item.Value)
+                            {
+                                <option value="@item.Value" selected="selected">@item.Text</option>
+                            }
+                            else
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-warning fw-bold w-100">Search 🔍</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model != null)
+{
+    <div class="card shadow-sm">
+        <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+            🏆 Top 3 Theaters by Occupancy
+            <span class="badge bg-warning text-dark ms-2">Paid tickets only</span>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-center text-muted py-4">No occupancy data found for this movie.</p>
+            }
+            else
+            {
+                <table class="table table-hover mb-0">
+                    <thead style="background-color:#1a1a2e; color:#f0c040;">
+                        <tr>
+                            <th>Rank</th>
+                            <th>Theater</th>
+                            <th>City</th>
+                            <th>Hall</th>
+                            <th>Capacity</th>
+                            <th>Tickets Sold</th>
+                            <th>Occupancy %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{int rank = 1;}
+                        @foreach (System.Data.DataRow row in Model.Rows)
+                        {
+                            var pct = Convert.ToDouble(row["OCCUPANCYPCT"]);
+                            var barClass = pct >= 75 ? "bg-success" : pct >= 50 ? "bg-warning" : "bg-danger";
+                            <tr>
+                                <td>
+                                    @if (rank == 1) { <span class="badge bg-warning text-dark">🥇 1st</span> }
+                                    else if (rank == 2) { <span class="badge bg-secondary">🥈 2nd</span> }
+                                    else { <span class="badge bg-danger">🥉 3rd</span> }
+                                </td>
+                                <td>@row["THEATERNAME"]</td>
+                                <td>@row["THEATERCITY"]</td>
+                                <td>@row["HALLNAME"]</td>
+                                <td>@row["HALLCAPACITY"]</td>
+                                <td>@row["TICKETSSOLD"]</td>
+                                <td style="min-width:180px;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-grow-1" style="height:20px;">
+                                            <div class="progress-bar @barClass" 
+                                                 style="width:@pct%; min-width:4px;">
+                                            </div>
+                                        </div>
+                                        <span class="fw-bold" style="min-width:55px; color:#1a1a2e;">@pct%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            rank++;
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}

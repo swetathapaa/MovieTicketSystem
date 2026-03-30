@@ -1,0 +1,50 @@
+@model YourAppNamespace.Models.HallModel
+@{
+    ViewData["Title"] = "Edit Hall";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+                ✏️ Edit Hall
+            </div>
+            <div class="card-body">
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="alert alert-danger fw-bold">
+                        @ViewBag.ErrorMessage
+                    </div>
+                }
+
+                <form asp-action="Edit" method="post">
+                    <input asp-for="HallId" type="hidden" />
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Hall ID</label>
+                        <input asp-for="HallId" class="form-control" readonly style="background:#f8f9fa;" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Hall Name</label>
+                        <input asp-for="HallName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Capacity</label>
+                        <input asp-for="HallCapacity" class="form-control" type="text"
+                               data-numeric="true" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Theater</label>
+                        <select asp-for="TheaterId" asp-items="ViewBag.Theaters" class="form-select" required>
+                            <option value="">-- Select Theater --</option>
+                        </select>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">← Back</a>
+                        <button type="submit" class="btn btn-primary fw-bold">Update Hall</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

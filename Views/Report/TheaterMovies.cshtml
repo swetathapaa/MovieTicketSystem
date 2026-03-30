@@ -1,0 +1,93 @@
+@model System.Data.DataTable
+@{
+    ViewData["Title"] = "Theater Movies Report";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold" style="color:#b8860b;">🏛️ Theater City Hall Movie Report</h2>
+    <p class="text-muted">Shows all movies and showtimes for a selected theater.</p>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+        🔍 Search by Theater
+    </div>
+    <div class="card-body">
+        <form asp-action="TheaterMovies" method="post">
+            <div class="row align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Select Theater</label>
+                    <select name="theaterId" class="form-select">
+                        <option value="">-- Select Theater --</option>
+                        @foreach (var item in ViewBag.Theaters as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)
+                        {
+                            if (ViewBag.SelectedTheater != null && ViewBag.SelectedTheater.ToString() == item.Value)
+                            {
+                                <option value="@item.Value" selected="selected">@item.Text</option>
+                            }
+                            else
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-warning fw-bold w-100">Search 🔍</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model != null)
+{
+    <div class="card shadow-sm">
+        <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+            📋 Movies & Showtimes
+            <span class="badge bg-warning text-dark ms-2">@Model.Rows.Count result(s)</span>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-center text-muted py-4">No movies found for this theater.</p>
+            }
+            else
+            {
+                <table class="table table-hover table-striped mb-0">
+                    <thead style="background-color:#1a1a2e; color:#f0c040;">
+                        <tr>
+                            <th>Theater</th>
+                            <th>City</th>
+                            <th>Hall</th>
+                            <th>Capacity</th>
+                            <th>Movie</th>
+                            <th>Genre</th>
+                            <th>Language</th>
+                            <th>Show Date</th>
+                            <th>Show Time</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (System.Data.DataRow row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row["THEATERNAME"]</td>
+                                <td>@row["THEATERCITY"]</td>
+                                <td>@row["HALLNAME"]</td>
+                                <td>@row["HALLCAPACITY"]</td>
+                                <td>@row["MOVIENAME"]</td>
+                                <td>@row["MOVIEGENRE"]</td>
+                                <td>@row["MOVIELANGUAGE"]</td>
+                                <td>@(row["SHOWDATE"] == DBNull.Value ? "-" : Convert.ToDateTime(row["SHOWDATE"]).ToString("yyyy-MM-dd"))</td>
+                                <td>@(row["SHOWTIMING"] == DBNull.Value ? "-" : Convert.ToDateTime(row["SHOWTIMING"]).ToString("HH:mm"))</td>
+                                <td>@row["SHOWDURATION"] mins</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}

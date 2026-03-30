@@ -1,0 +1,56 @@
+@model YourAppNamespace.Models.MovieModel
+@{
+    ViewData["Title"] = "Add Movie";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+                🎥 Add New Movie
+            </div>
+            <div class="card-body">
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="alert alert-danger fw-bold">
+                        @ViewBag.ErrorMessage
+                    </div>
+                }
+
+                <form asp-action="Create" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Movie ID</label>
+                        <input asp-for="MovieId" class="form-control" type="text"
+                               data-numeric="true" placeholder="Enter unique ID" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Movie Name</label>
+                        <input asp-for="MovieName" class="form-control" placeholder="Enter movie name" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Language</label>
+                        <input asp-for="MovieLanguage" class="form-control" placeholder="e.g. English, Nepali" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Genre</label>
+                        <input asp-for="MovieGenre" class="form-control" placeholder="e.g. Action, Drama" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Duration (minutes)</label>
+                        <input asp-for="MovieDuration" class="form-control" type="text"
+                               data-numeric="true" placeholder="e.g. 120" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Release Date</label>
+                        <input asp-for="MovieReleaseDate" class="form-control" type="date" required />
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">← Back</a>
+                        <button type="submit" class="btn btn-warning fw-bold">Save Movie</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

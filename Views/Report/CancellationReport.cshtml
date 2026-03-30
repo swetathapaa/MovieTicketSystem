@@ -1,0 +1,62 @@
+@model System.Data.DataTable
+@{
+    ViewData["Title"] = "Cancellation Report";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold" style="color:#b8860b;">❌ Cancellation Report</h2>
+    <p class="text-muted">All tickets cancelled to date, with full user and show details.</p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header text-white fw-bold d-flex justify-content-between align-items-center"
+         style="background-color:#1a1a2e;">
+        <span>📋 Cancelled Tickets Log</span>
+        @if (Model != null)
+        {
+            <span class="badge bg-danger ms-2">@Model.Rows.Count cancellation(s) total</span>
+        }
+    </div>
+    <div class="card-body p-0">
+        @if (Model == null || Model.Rows.Count == 0)
+        {
+            <p class="text-center text-muted py-5">✅ No cancellations recorded yet.</p>
+        }
+        else
+        {
+            <table class="table table-hover table-striped mb-0">
+                <thead style="background-color:#1a1a2e; color:#f0c040;">
+                    <tr>
+                        <th>Cancel ID</th>
+                        <th>Ticket ID</th>
+                        <th>User</th>
+                        <th>Movie</th>
+                        <th>Show Date</th>
+                        <th>Show Time</th>
+                        <th>Seat</th>
+                        <th>Price Paid</th>
+                        <th>Cancelled At</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in Model.Rows)
+                    {
+                        <tr>
+                            <td><span class="badge bg-danger">@row["CANCELLATIONID"]</span></td>
+                            <td>@row["TID"]</td>
+                            <td>@(row["USERNAME"] == DBNull.Value ? "-" : row["USERNAME"].ToString())</td>
+                            <td>@(row["MOVIENAME"] == DBNull.Value ? "-" : row["MOVIENAME"].ToString())</td>
+                            <td>@(row["SHOWDATE"] == DBNull.Value ? "-" : Convert.ToDateTime(row["SHOWDATE"]).ToString("yyyy-MM-dd"))</td>
+                            <td>@(row["SHOWTIMING"] == DBNull.Value ? "-" : Convert.ToDateTime(row["SHOWTIMING"]).ToString("HH:mm"))</td>
+                            <td>@row["SEATNO"]</td>
+                            <td>Rs. @row["PRICEPAID"]</td>
+                            <td>@(row["CANCELLATIONTIME"] == DBNull.Value ? "-" : Convert.ToDateTime(row["CANCELLATIONTIME"]).ToString("yyyy-MM-dd HH:mm"))</td>
+                            <td class="fst-italic text-muted">@(row["CANCELLATIONREASON"] == DBNull.Value ? "-" : row["CANCELLATIONREASON"].ToString())</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

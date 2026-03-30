@@ -1,0 +1,30 @@
+@model YourAppNamespace.Models.TicketModel
+@{
+    ViewData["Title"] = "Delete Ticket";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header text-white fw-bold bg-danger">
+                🗑️ Confirm Delete
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Are you sure you want to delete this ticket?</p>
+                <table class="table table-bordered">
+                    <tr><th>Ticket ID</th><td>@Model.TicketId</td></tr>
+                    <tr><th>Status</th><td>@Model.TicketStatus</td></tr>
+                    <tr><th>Seat No</th><td>@Model.SeatNo</td></tr>
+                    <tr><th>Price Paid</th><td>Rs. @Model.PricePaid</td></tr>
+                </table>
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-secondary">← Cancel</a>
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" name="id" value="@Model.TicketId" />
+                        <button type="submit" class="btn btn-danger fw-bold">Yes, Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

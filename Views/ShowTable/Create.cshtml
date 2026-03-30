@@ -1,0 +1,103 @@
+@model YourAppNamespace.Models.ShowTableModel
+@{
+    ViewData["Title"] = "Add Show";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+                🎬 Add New Show
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Show ID</label>
+                        <input asp-for="ShowId" class="form-control" type="text"
+                               data-numeric="true" placeholder="Enter unique Show ID" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">🎥 Movie</label>
+                        <select asp-for="MovieId" id="movieSelector" asp-items="ViewBag.Movies" class="form-select" required>
+                            <option value="">-- Select Movie --</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">⏱️ Duration (minutes)</label>
+                        <input name="ShowDuration" id="durationField" class="form-control" type="number" readonly
+                               placeholder="Auto-filled from movie" style="background-color:#f8f9fa;" />
+                        <small class="text-muted">Automatically fetched from the selected movie.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">🏛️ Hall — Theater</label>
+                        <select asp-for="HallId" asp-items="ViewBag.Halls" class="form-select" required>
+                            <option value="">-- Select Hall --</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">📅 Show Date</label>
+                            <input asp-for="ShowDate" type="date" class="form-control" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">🕐 Show Time</label>
+                            <input name="showTimeOnly" type="time" class="form-control" required />
+                            <small class="text-muted">e.g. 14:30 for 2:30 PM</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">🎫 Ticket Policy</label>
+                        <select name="policyId" asp-items="ViewBag.Policies" class="form-select" required>
+                            <option value="">-- Select Policy --</option>
+                        </select>
+                        <small class="text-muted">This determines the ticket price for this show.</small>
+                    </div>
+
+                    @if (ViewBag.ErrorMessage != null)
+                    {
+                        <div class="alert alert-danger fw-bold">
+                            @ViewBag.ErrorMessage
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            💡 <strong>Note:</strong> Same date and time can be used for different movies in different halls.
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">← Back</a>
+                        <button type="submit" class="btn btn-warning fw-bold">➕ Add Show</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('movieSelector').addEventListener('change', function () {
+        var movieId = this.value;
+        if (!movieId) {
+            document.getElementById('durationField').value = '';
+            return;
+        }
+        fetch('/ShowTable/GetMovieDuration?movieId=' + movieId)
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('durationField').value = data.duration || '';
+            })
+            .catch(() => {
+                document.getElementById('durationField').value = '';
+            });
+    });
+</script>
+}

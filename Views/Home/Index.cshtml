@@ -1,0 +1,319 @@
+﻿@{
+ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    .dashboard-hero {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        border-radius: 16px;
+        padding: 40px;
+        margin-bottom: 30px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    .dashboard-hero::before {
+        content: '🎬';
+        font-size: 200px;
+        position: absolute;
+        right: -20px;
+        top: -30px;
+        opacity: 0.08;
+    }
+    .stat-card {
+        border-radius: 12px;
+        padding: 24px;
+        color: white;
+        transition: transform 0.2s;
+        border: none;
+    }
+    .stat-card:hover { transform: translateY(-5px); }
+    .stat-number { font-size: 2.5rem; font-weight: 900; }
+    .quick-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        border-radius: 12px;
+        border: 2px solid #e9ecef;
+        text-decoration: none;
+        color: #1a1a2e;
+        transition: all 0.2s;
+        height: 120px;
+        font-weight: 700;
+        font-size: 0.95rem;
+    }
+    .quick-link:hover {
+        border-color: #f0c040;
+        background-color: #fff9e6;
+        color: #1a1a2e;
+        transform: translateY(-3px);
+        box-shadow: 0 4px 15px rgba(240,192,64,0.3);
+    }
+    .quick-link .icon { font-size: 2rem; margin-bottom: 8px; }
+    .section-title {
+        font-weight: 800;
+        color: #1a1a2e;
+        border-left: 4px solid #f0c040;
+        padding-left: 12px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="dashboard-hero">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="fw-900 mb-2" style="font-size:2.5rem; color:#f0c040;">
+                🎬 KumariCinemas
+            </h1>
+            <p class="mb-1" style="font-size:1.1rem; color:#ccc;">
+                Cinema Management System — Nepal
+            </p>
+            <p style="color:#aaa; font-size:0.9rem;">
+                Manage theaters, movies, showtimes and tickets from one place.
+            </p>
+            <div class="mt-3">
+                <a asp-controller="Ticket" asp-action="Create" class="btn btn-warning fw-bold me-2">🎟️ New Ticket</a>
+                <a asp-controller="ShowTable" asp-action="Create" class="btn btn-outline-light fw-bold">🕐 Add Showtime</a>
+            </div>
+        </div>
+        <div class="col-md-4 text-end d-none d-md-block">
+            <div style="font-size:5rem;">🎭</div>
+        </div>
+    </div>
+</div>
+
+@{
+var totalUsers    = ViewBag.TotalUsers ?? 0;
+var totalMovies   = ViewBag.TotalMovies ?? 0;
+var totalTheaters = ViewBag.TotalTheaters ?? 0;
+var totalTickets  = ViewBag.TotalTickets ?? 0;
+var totalShows    = ViewBag.TotalShows ?? 0;
+var totalHalls    = ViewBag.TotalHalls ?? 0;
+}
+
+<h4 class="section-title">📊 System Overview</h4>
+<div class="row g-3 mb-4">
+    <div class="col-md-2 col-sm-4 col-6">
+        <div class="stat-card" style="background:linear-gradient(135deg,#667eea,#764ba2);">
+            <div class="stat-number">@totalUsers</div>
+            <div>👤 Users</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+        <div class="stat-card" style="background:linear-gradient(135deg,#f093fb,#f5576c);">
+            <div class="stat-number">@totalMovies</div>
+            <div>🎥 Movies</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+        <div class="stat-card" style="background:linear-gradient(135deg,#4facfe,#00f2fe);">
+            <div class="stat-number">@totalTheaters</div>
+            <div>🏛️ Theaters</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+        <div class="stat-card" style="background:linear-gradient(135deg,#43e97b,#38f9d7);">
+            <div class="stat-number">@totalHalls</div>
+            <div>🎭 Halls</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+        <div class="stat-card" style="background:linear-gradient(135deg,#fa709a,#fee140);">
+            <div class="stat-number">@totalShows</div>
+            <div>🕐 Shows</div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+        <div class="stat-card" style="background:linear-gradient(135deg,#f0c040,#e67e22);">
+            <div class="stat-number">@totalTickets</div>
+            <div>🎟️ Tickets</div>
+        </div>
+    </div>
+</div>
+
+<h4 class="section-title">📈 Analytics</h4>
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold" style="background-color:#1a1a2e; color:#f0c040;">
+                🎥 Top 5 Movies by Tickets Sold
+            </div>
+            <div class="card-body">
+                <canvas id="topMoviesChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold" style="background-color:#1a1a2e; color:#f0c040;">
+                🏛️ Revenue by Theater (Rs.)
+            </div>
+            <div class="card-body">
+                <canvas id="theaterRevenueChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="section-title">⚡ Quick Access — Manage</h4>
+<div class="row g-3 mb-4">
+    <div class="col-md-2 col-sm-4 col-6">
+        <a asp-controller="User" asp-action="Index" class="quick-link">
+            <span class="icon">👤</span> Users
+        </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+        <a asp-controller="Movie" asp-action="Index" class="quick-link">
+            <span class="icon">🎥</span> Movies
+        </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+        <a asp-controller="Theater" asp-action="Index" class="quick-link">
+            <span class="icon">🏛️</span> Theaters
+        </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+        <a asp-controller="Hall" asp-action="Index" class="quick-link">
+            <span class="icon">🎭</span> Halls
+        </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+        <a asp-controller="ShowTable" asp-action="Index" class="quick-link">
+            <span class="icon">🕐</span> Showtimes
+        </a>
+    </div>
+    <div class="col-md-2 col-sm-4 col-6">
+        <a asp-controller="Ticket" asp-action="Index" class="quick-link">
+            <span class="icon">🎟️</span> Tickets
+        </a>
+    </div>
+</div>
+
+<h4 class="section-title">📊 Quick Access — Reports</h4>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <a asp-controller="Report" asp-action="UserTicket" class="quick-link" style="height:100px;">
+            <span class="icon">🎫</span> User Ticket Report
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Report" asp-action="TheaterMovies" class="quick-link" style="height:100px;">
+            <span class="icon">🏛️</span> Theater City Hall Movie
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Report" asp-action="MovieOccupancy" class="quick-link" style="height:100px;">
+            <span class="icon">📈</span> Movie Occupancy
+        </a>
+    </div>
+</div>
+
+<h4 class="section-title">🎬 Now Showing</h4>
+@{
+var nowShowing = ViewBag.RecentMovies as System.Data.DataTable;
+}
+@if (nowShowing == null || nowShowing.Rows.Count == 0)
+{
+<div class="alert alert-info">
+    No movies are scheduled in the next 2 days.
+</div>
+}
+else
+{
+<div class="row g-3">
+    @foreach (System.Data.DataRow row in nowShowing.Rows)
+    {
+    <div class="col-md-3 col-sm-6">
+        <div class="card h-100 shadow-sm" style="border-top: 4px solid #f0c040;">
+            <div class="card-body">
+                <h6 class="fw-bold">🎥 @row["MOVIENAME"]</h6>
+                <p class="text-muted small mb-1">@row["MOVIEGENRE"] • @row["MOVIELANGUAGE"]</p>
+                <p class="text-muted small mb-0">⏱️ @row["MOVIEDURATION"] mins</p>
+                <p class="text-muted small mb-0">
+                    📅 Next show: @(row["NEXTSHOWDATE"] == DBNull.Value ? "-" : Convert.ToDateTime(row["NEXTSHOWDATE"]).ToString("MMM dd, yyyy"))
+                </p>
+                <p class="text-muted small">
+                    🎬 Released: @(row["MOVIERELEASEDATE"] == DBNull.Value ? "-" : Convert.ToDateTime(row["MOVIERELEASEDATE"]).ToString("MMM dd, yyyy"))
+                </p>
+            </div>
+        </div>
+    </div>
+    }
+</div>
+}
+
+@section Scripts {
+@{
+var topMovies      = ViewBag.TopMovies as System.Data.DataTable;
+var theaterRevenue = ViewBag.TheaterRevenue as System.Data.DataTable;
+
+var movieLabels   = topMovies != null ? string.Join(",", topMovies.Rows.Cast<System.Data.DataRow>().Select(r => $"\"{r["MOVIENAME"]}\"")) : "";
+var movieData     = topMovies != null ? string.Join(",", topMovies.Rows.Cast<System.Data.DataRow>().Select(r => r["TICKETSSOLD"])) : "";
+var theaterLabels = theaterRevenue != null ? string.Join(",", theaterRevenue.Rows.Cast<System.Data.DataRow>().Select(r => $"\"{r["THEATERNAME"]}\"")) : "";
+var theaterData   = theaterRevenue != null ? string.Join(",", theaterRevenue.Rows.Cast<System.Data.DataRow>().Select(r => r["TOTALREVENUE"])) : "";
+}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+    const navyGold = ['#f0c040', '#c9a227', '#a6841e', '#7d6217', '#544110'];
+    const navyBlue = ['#1a4a6e', '#1e3a5f', '#2d2d5e', '#0f3460', '#16213e'];
+
+    new Chart(document.getElementById('topMoviesChart'), {
+        type: 'bar',
+        data: {
+            labels: [@Html.Raw(movieLabels)],
+            datasets: [{
+                label: 'Tickets Sold',
+                data: [@Html.Raw(movieData)],
+                backgroundColor: navyGold,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1, color: '#555' },
+                    grid: { color: '#f0f0f0' }
+                },
+                x: {
+                    ticks: { color: '#555' },
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('theaterRevenueChart'), {
+        type: 'bar',
+        data: {
+            labels: [@Html.Raw(theaterLabels)],
+            datasets: [{
+                label: 'Revenue (Rs.)',
+                data: [@Html.Raw(theaterData)],
+                backgroundColor: navyBlue,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: { color: '#555' },
+                    grid: { color: '#f0f0f0' }
+                },
+                y: {
+                    ticks: { color: '#555' },
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+</script>
+}

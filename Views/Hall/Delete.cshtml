@@ -1,0 +1,30 @@
+@model YourAppNamespace.Models.HallModel
+@{
+    ViewData["Title"] = "Delete Hall";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header text-white fw-bold bg-danger">
+                🗑️ Confirm Delete
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Are you sure you want to delete this hall?</p>
+                <table class="table table-bordered">
+                    <tr><th>Hall ID</th><td>@Model.HallId</td></tr>
+                    <tr><th>Hall Name</th><td>@Model.HallName</td></tr>
+                    <tr><th>Capacity</th><td>@Model.HallCapacity</td></tr>
+                    <tr><th>Theater</th><td>@ViewBag.TheaterName</td></tr>
+                </table>
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-secondary">← Cancel</a>
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" name="id" value="@Model.HallId" />
+                        <button type="submit" class="btn btn-danger fw-bold">Yes, Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,50 @@
+@model YourAppNamespace.Models.TheaterModel
+@{
+    ViewData["Title"] = "Add Theater";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+                🏛️ Add New Theater
+            </div>
+            <div class="card-body">
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="alert alert-danger fw-bold">
+                        @ViewBag.ErrorMessage
+                    </div>
+                }
+
+                <form asp-action="Create" method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Theater ID</label>
+                        <input asp-for="TheaterId" class="form-control" type="text"
+                               data-numeric="true" placeholder="Enter unique ID" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Theater Name</label>
+                        <input asp-for="TheaterName" class="form-control" data-textonly="true"
+                               placeholder="e.g. KumariCinemas Pokhara" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Address</label>
+                        <input asp-for="TheaterAddress" class="form-control"
+                               placeholder="Enter address" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">City</label>
+                        <input asp-for="TheaterCity" class="form-control" data-textonly="true"
+                               placeholder="e.g. Pokhara, Kathmandu" required />
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">← Back</a>
+                        <button type="submit" class="btn btn-warning fw-bold">Save Theater</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

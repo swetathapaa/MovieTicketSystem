@@ -1,0 +1,51 @@
+@model YourAppNamespace.Models.UserModel
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+                ✏️ Edit User
+            </div>
+            <div class="card-body">
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="alert alert-danger fw-bold">
+                        @ViewBag.ErrorMessage
+                    </div>
+                }
+
+                <form asp-action="Edit" method="post">
+                    <input asp-for="UserId" type="hidden" />
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">User ID</label>
+                        <input asp-for="UserId" class="form-control" readonly style="background:#f8f9fa;" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Full Name</label>
+                        <input asp-for="UserName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Address</label>
+                        <input asp-for="UserAddress" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Email</label>
+                        <input asp-for="UserEmail" class="form-control" type="email" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Password</label>
+                        <input asp-for="UserPassword" class="form-control" type="password" />
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">← Back</a>
+                        <button type="submit" class="btn btn-primary fw-bold">Update User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,102 @@
+@model YourAppNamespace.Models.ShowTableModel
+@{
+    ViewData["Title"] = "Edit Show";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+                ✏️ Edit Show
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input asp-for="ShowId" type="hidden" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Show ID</label>
+                        <input asp-for="ShowId" class="form-control" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">🎥 Movie</label>
+                        <select asp-for="MovieId" id="movieSelector" asp-items="ViewBag.Movies" class="form-select" required>
+                            <option value="">-- Select Movie --</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">⏱️ Duration (minutes)</label>
+                        <input name="ShowDuration" id="durationField" class="form-control" type="number"
+                               value="@Model.ShowDuration" readonly style="background-color:#f8f9fa;" />
+                        <small class="text-muted">Automatically fetched from the selected movie.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">🏛️ Hall — Theater</label>
+                        <select asp-for="HallId" asp-items="ViewBag.Halls" class="form-select" required>
+                            <option value="">-- Select Hall --</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">📅 Show Date</label>
+                            <input asp-for="ShowDate" type="date" class="form-control" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">🕐 Show Time</label>
+                            <input name="showTimeOnly" type="time" class="form-control" 
+                                   value="@ViewBag.ShowTimeOnly" required />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">🎫 Ticket Policy</label>
+                        <select name="policyId" class="form-select" required>
+                            <option value="">-- Select Policy --</option>
+                            @foreach (var item in ViewBag.Policies as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)
+                            {
+                                if (ViewBag.CurrentPolicyId != null && ViewBag.CurrentPolicyId.ToString() == item.Value)
+                                {
+                                    <option value="@item.Value" selected>@item.Text</option>
+                                }
+                                else
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            }
+                        </select>
+                        <small class="text-muted">This determines the ticket price for this show.</small>
+                    </div>
+
+                    @if (ViewBag.ErrorMessage != null)
+                    {
+                        <div class="alert alert-danger fw-bold">
+                            @ViewBag.ErrorMessage
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">← Back</a>
+                        <button type="submit" class="btn btn-primary fw-bold">💾 Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('movieSelector').addEventListener('change', function () {
+        var movieId = this.value;
+        if (!movieId) return;
+        fetch('/ShowTable/GetMovieDuration?movieId=' + movieId)
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('durationField').value = data.duration || '';
+            });
+    });
+</script>
+}

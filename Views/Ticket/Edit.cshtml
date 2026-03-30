@@ -1,0 +1,108 @@
+@model YourAppNamespace.Models.TicketModel
+@{
+ViewData["Title"] = "Edit Ticket";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+                ✏️ Edit Ticket
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+
+                    <input asp-for="TicketId" type="hidden" />
+                    <input asp-for="TicketPurchaseTime" type="hidden" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Ticket ID</label>
+                        <input value="@Model.TicketId" class="form-control" readonly
+                               style="background:#f8f9fa;" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">👤 User</label>
+                        <input value="@Model.UserName" class="form-control" readonly
+                               style="background:#f8f9fa;" />
+                        <small class="text-muted">User cannot be changed after booking.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Status</label>
+                        <select asp-for="TicketStatus" id="statusSelect"
+                                asp-items="ViewBag.Statuses" class="form-select">
+                            <option value="">-- Select Status --</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3 d-none" id="cancellationReasonBox">
+                        <div class="alert alert-danger py-2 mb-2">
+                            ⚠️ Selecting <strong>Cancelled</strong> will automatically create
+                            a cancellation record. This cannot be undone.
+                        </div>
+                        <label class="form-label fw-bold text-danger">
+                            ❌ Reason for Cancellation
+                        </label>
+                        <textarea name="cancellationReason" class="form-control" rows="3"
+                                  placeholder="e.g. Customer requested refund, Show postponed..."></textarea>
+                        <small class="text-muted">
+                            Leave blank to record as "No reason provided".
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">💺 Seat No</label>
+                        <input asp-for="SeatNo" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">💰 Price Paid (Rs.)</label>
+                        <input asp-for="PricePaid" class="form-control" type="number" step="0.01" readonly
+                               style="background:#f8f9fa;" />
+                        <small class="text-muted">Price is set by the ticket policy and cannot be changed.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📅 Booking Time</label>
+                        <input value="@(Model.TicketBookingTime.HasValue ? Model.TicketBookingTime.Value.ToString("yyyy-MM-dd HH:mm:ss") : "-")"
+                               class="form-control" readonly style="background:#f8f9fa;" />
+                        <small class="text-muted">Set automatically when ticket is created.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">📅 Purchase Time</label>
+                        <input value="@(Model.TicketPurchaseTime.HasValue ? Model.TicketPurchaseTime.Value.ToString("yyyy-MM-dd HH:mm:ss") : "Not yet purchased")"
+                               class="form-control" readonly style="background:#f8f9fa;" />
+                        <small class="text-muted">Set automatically when status is changed to Paid.</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">← Back</a>
+                        <button type="submit" class="btn btn-primary fw-bold">💾 Update Ticket</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const statusSelect = document.getElementById('statusSelect');
+    const reasonBox = document.getElementById('cancellationReasonBox');
+
+    function toggleReason() {
+        if (!reasonBox) return;
+        if (statusSelect.value === 'Cancelled') {
+            reasonBox.classList.remove('d-none');
+        } else {
+            reasonBox.classList.add('d-none');
+        }
+    }
+
+    statusSelect.addEventListener('change', toggleReason);
+    toggleReason();
+</script>
+}

@@ -1,0 +1,99 @@
+@model System.Data.DataTable
+@{
+    ViewData["Title"] = "User Ticket Report";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold" style="color:#b8860b;">🎫 User Ticket Report</h2>
+    <p class="text-muted">Shows all tickets associated with a user.</p>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+        🔍 Search by User
+    </div>
+    <div class="card-body">
+        <form asp-action="UserTicket" method="post">
+            <div class="row align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Select User</label>
+                    <select name="userId" class="form-select">
+                        <option value="">-- Select User --</option>
+                        @foreach (var item in ViewBag.Users as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)
+                        {
+                            if (ViewBag.SelectedUser != null && ViewBag.SelectedUser.ToString() == item.Value)
+                            {
+                                <option value="@item.Value" selected="selected">@item.Text</option>
+                            }
+                            else
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-warning fw-bold w-100">Search 🔍</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model != null)
+{
+    <div class="card shadow-sm">
+        <div class="card-header text-white fw-bold" style="background-color:#1a1a2e;">
+            📋 Ticket Results
+            <span class="badge bg-warning text-dark ms-2">@Model.Rows.Count ticket(s) found</span>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-center text-muted py-4">No tickets found for this user.</p>
+            }
+            else
+            {
+                <table class="table table-hover table-striped mb-0">
+                    <thead style="background-color:#1a1a2e; color:#f0c040;">
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Movie</th>
+                            <th>Show Date</th>
+                            <th>Show Time</th>
+                            <th>Seat No</th>
+                            <th>Price Paid</th>
+                            <th>Status</th>
+                            <th>Booking Time</th>
+                            <th>Purchase Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (System.Data.DataRow row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row["USERNAME"]</td>
+                                <td>@row["USEREMAIL"]</td>
+                                <td>@row["MOVIENAME"]</td>
+                                <td>@(row["SHOWDATE"] == DBNull.Value ? "-" : Convert.ToDateTime(row["SHOWDATE"]).ToString("yyyy-MM-dd"))</td>
+                                <td>@(row["SHOWTIMING"] == DBNull.Value ? "-" : Convert.ToDateTime(row["SHOWTIMING"]).ToString("HH:mm"))</td>
+                                <td>@row["SEATNO"]</td>
+                                <td>Rs. @row["PRICEPAID"]</td>
+                                <td>
+                                    @{
+                                        var status = row["TICKETSTATUS"].ToString();
+                                        var badgeClass = status == "Paid" ? "bg-success" : status == "Booked" ? "bg-warning text-dark" : "bg-danger";
+                                    }
+                                    <span class="badge @badgeClass">@status</span>
+                                </td>
+                                <td>@(row["TICKETBOOKINGTIME"] == DBNull.Value ? "-" : Convert.ToDateTime(row["TICKETBOOKINGTIME"]).ToString("yyyy-MM-dd HH:mm"))</td>
+                                <td>@(row["TICKETPURCHASETIME"] == DBNull.Value ? "-" : Convert.ToDateTime(row["TICKETPURCHASETIME"]).ToString("yyyy-MM-dd HH:mm"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}

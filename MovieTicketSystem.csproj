@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+    </PropertyGroup>
+    <ItemGroup>
+        <_ContentIncludedByDefault Remove="Views\Theater\Index.cshtml" />
+        <_ContentIncludedByDefault Remove="Views\Theater\Privacy.cshtml" />
+        <_ContentIncludedByDefault Remove="Views\ShowTable\Error.cshtml" />
+        <_ContentIncludedByDefault Remove="Views\ShowTable\_Layout.cshtml" />
+        <_ContentIncludedByDefault Remove="Views\ShowTable\_ValidationScriptsPartial.cshtml" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="21.13.0" />
+    </ItemGroup>
+</Project>

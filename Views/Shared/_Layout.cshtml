@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] - KumariCinemas</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+    <style>
+        .navbar-brand { font-weight: 900; font-size: 1.4rem; color: #f0c040 !important; letter-spacing: 1px; }
+        .nav-link { color: #ccc !important; font-weight: 500; }
+        .nav-link:hover { color: #f0c040 !important; }
+        .navbar { background-color: #1a1a2e !important; }
+        footer { background-color: #1a1a2e; color: #aaa; }
+        .dropdown-item:hover, .dropdown-item:focus { background-color: #0f3460 !important; color: #f0c040 !important; }
+    </style>
+</head>
+<body>
+<header>
+    <nav class="navbar navbar-expand-sm navbar-dark mb-3">
+        <div class="container-fluid">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">🎬 KumariCinemas</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="navbar-collapse collapse">
+                <ul class="navbar-nav flex-grow-1">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">🏠 Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">📋 Manage</a>
+                        <ul class="dropdown-menu" style="background-color:#1a1a2e;">
+                            <li><a class="dropdown-item text-light" asp-controller="User" asp-action="Index">👤 Users</a></li>
+                            <li><a class="dropdown-item text-light" asp-controller="Movie" asp-action="Index">🎥 Movies</a></li>
+                            <li><a class="dropdown-item text-light" asp-controller="Theater" asp-action="Index">🏛️ Theaters</a></li>
+                            <li><a class="dropdown-item text-light" asp-controller="Hall" asp-action="Index">🎭 Halls</a></li>
+                            <li><a class="dropdown-item text-light" asp-controller="ShowTable" asp-action="Index">🕐 Showtimes</a></li>
+                            <li><a class="dropdown-item text-light" asp-controller="Ticket" asp-action="Index">🎟️ Tickets</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">📊 Reports</a>
+                        <ul class="dropdown-menu" style="background-color:#1a1a2e;">
+                            <li><a class="dropdown-item text-light" asp-controller="Report" asp-action="UserTicket">🎫 User Tickets</a></li>
+                            <li><a class="dropdown-item text-light" asp-controller="Report" asp-action="TheaterMovies">🏛️ Theater Movies</a></li>
+                            <li><a class="dropdown-item text-light" asp-controller="Report" asp-action="MovieOccupancy">📈 Movie Occupancy</a></li>
+                            <li><a class="dropdown-item text-light" asp-controller="Report" asp-action="CancellationReport">❌ Cancellation Report</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+<div class="container">
+    <main role="main" class="pb-3">
+        @RenderBody()
+    </main>
+</div>
+<footer class="border-top py-3 mt-4">
+    <div class="container text-center">
+        &copy; 2026 - KumariCinemas Management System
+    </div>
+</footer>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+<script>
+    document.addEventListener('input', function (e) {
+        if (e.target.hasAttribute('data-numeric')) {
+            var val = e.target.value;
+            var cleaned = val.replace(/[^0-9]/g, '');
+            if (val !== cleaned) {
+                e.target.value = cleaned;
+                var existing = e.target.parentNode.querySelector('.num-error');
+                if (!existing) {
+                    var div = document.createElement('div');
+                    div.className = 'alert alert-danger py-1 mt-1 num-error';
+                    div.style.fontSize = '12px';
+                    div.textContent = '❌ Only numbers are allowed in this field.';
+                    e.target.parentNode.appendChild(div);
+                    setTimeout(() => div.remove(), 3000);
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>
